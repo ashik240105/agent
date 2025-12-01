@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Enterprise AI Chatbot</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        #chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .msg {
+            max-width: 70%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            line-height: 1.5;
+        }
+
+        .user {
+            background-color: #0078ff;
+            color: white;
+            margin-left: auto;
+        }
+
+        .bot {
+            background-color: #e0e0e0;
+            color: black;
+            margin-right: auto;
+        }
+
+        #input-area {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 2px solid #ddd;
+        }
+
+        #message {
+            flex: 1;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #bbb;
+            border-radius: 8px;
+        }
+
+        #send-btn {
+            padding: 12px 20px;
+            margin-left: 10px;
+            background: #0078ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        #send-btn:hover {
+            background: #005fcc;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="chat-container"></div>
+
+<div id="input-area">
+    <input id="message" type="text" placeholder="Type your message..." />
+    <button id="send-btn">Send</button>
+</div>
+
+<script>
+    const chatBox = document.getElementById("chat-container");
+    const input = document.getElementById("message");
+    const sendBtn = document.getElementById("send-btn");
+
+    function addMessage(text, sender) {
+        const msg = document.createElement("div");
+        msg.className = "msg " + sender;
+        msg.textContent = text;
+        chatBox.appendChild(msg);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendMessage() {
+        const text = input.value.trim();
+        if (!text) return;
+
+        addMessage(text, "user");
+        input.value = "";
+
+        // Send to FastAPI
+        const response = await fetch("http://127.0.0.1:8000/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text })
+        });
+
+        const data = await response.json();
+        addMessage(data.reply, "bot");
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    input.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") sendMessage();
+    });
+</script>
+
+</body>
+</html>
